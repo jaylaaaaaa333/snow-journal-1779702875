@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏔️ 雪迹 · 山与身体的故事</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --snow: #f7f9fc;
+  --ice: #e3eaf0;
+  --mist: #b8c9d6;
+  --stone: #7a8b9e;
+  --pine: #3d5a5c;
+  --warm: #c97b5a;
+  --text: #2c3e42;
+  --text-light: #7a8b9e;
+}
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, sans-serif;
+  background: var(--snow);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 山脉背景 */
+.mountains-bg {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  z-index: 0;
+  pointer-events: none;
+}
+.mountain-range {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+.mountain {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+.m1 { left: -5%; border-width: 0 180px 120px 200px; border-color: transparent transparent #e3eaf0 transparent; }
+.m2 { left: 15%; border-width: 0 250px 160px 220px; border-color: transparent transparent #d4dfe8 transparent; }
+.m3 { left: 35%; border-width: 0 200px 140px 250px; border-color: transparent transparent #c8d5e0 transparent; }
+.m4 { left: 55%; border-width: 0 280px 180px 200px; border-color: transparent transparent #dce5ec transparent; }
+.m5 { left: 75%; border-width: 0 160px 110px 220px; border-color: transparent transparent #e0e7ef transparent; }
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 20px 120px;
+}
+
+/* Header */
+.header {
+  padding: 50px 0 30px;
+  text-align: center;
+}
+.header-icon {
+  font-size: 56px;
+  display: block;
+  margin-bottom: 8px;
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.header h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--pine);
+  letter-spacing: 6px;
+}
+.header .sub {
+  font-size: 13px;
+  color: var(--stone);
+  margin-top: 8px;
+  font-weight: 300;
+  letter-spacing: 2px;
+}
+.header .greeting {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  color: var(--text-light);
+  margin-top: 16px;
+  line-height: 1.8;
+  font-style: italic;
+  padding: 0 10px;
+}
+
+/* 卡片 */
+.card {
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 24px rgba(61,90,92,0.06);
+  border: 1px solid rgba(255,255,255,0.6);
+  transition: 0.3s;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pine);
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 14px;
+  padding: 4px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--stone);
+  cursor: pointer;
+  transition: 0.3s;
+  letter-spacing: 0.5px;
+}
+.tab-btn.active {
+  background: white;
+  color: var(--pine);
+  box-shadow: 0 2px 8px rgba(61,90,92,0.08);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ===== 滑雪足迹 ===== */
+.add-trip-btn {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--mist);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--stone);
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-bottom: 12px;
+}
+.add-trip-btn:hover {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+.trip-card {
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(61,90,92,0.04);
+  border-left: 3px solid var(--mist);
+  transition: 0.2s;
+}
+.trip-card:hover { border-left-color: var(--warm); }
+.trip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.trip-mountain {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--pine);
+}
+.trip-date {
+  font-size: 12px;
+  color: var(--stone);
+  margin-top: 2px;
+}
+.trip-notes {
+  font-size: 13px;
+  color: var(--text);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.trip-delete {
+  color: #ccc;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+}
+.trip-delete:hover { color: #e74c3c; }
+
+/* 表单弹窗 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(44,62,66,0.3);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+}
+.modal h3 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--pine);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.modal input, .modal textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ice);
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  margin-bottom: 12px;
+  outline: none;
+  transition: 0.2s;
+  background: var(--snow);
+}
+.modal input:focus, .modal textarea:focus {
+  border-color: var(--mist);
+}
+.modal textarea {
+  height: 80px;
+  resize: none;
+}
+.modal-btns {
+  display: flex;
+  gap: 10px;
+}
+.modal-btns button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.modal-btn-primary {
+  background: var(--pine);
+  color: white;
+}
+.modal-btn-primary:hover { background: #4a6e70; }
+.modal-btn-cancel {
+  background: var(--ice);
+  color: var(--stone);
+}
+.modal-btn-cancel:hover { background: #d0dce6; }
+
+.empty-state {
+  text-align: center;
+  color: var(--stone);
+  padding: 30px 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.empty-state .icon { font-size: 40px; display: block; margin-bottom: 12px; }
+
+/* ===== 减重日记 ===== */
+.weight-stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.weight-stat {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(61,90,92,0.04);
+}
+.weight-stat .num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pine);
+}
+.weight-stat .label {
+  font-size: 11px;
+  color: var(--stone);
+  margin-top: 2px;
+}
+.weight-stat .trend {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.trend.down { color: #5b8a72; }
+.trend.up { color: #c97b5a; }
+
+.weight-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.weight-form input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ice);
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  background: var(--snow);
+}
+.weight-form input:focus { border-color: var(--mist); }
+.weight-form button {
+  padding: 10px 20px;
+  background: var(--pine);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.weight-form button:hover { background: #4a6e70; }
+
+.weight-chart {
+  height: 140px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 10px 0;
+  margin-bottom: 8px;
+}
+.weight-bar {
+  flex: 1;
+  background: linear-gradient(180deg, var(--mist), var(--ice));
+  border-radius: 3px 3px 0 0;
+  min-height: 4px;
+  transition: 0.3s;
+  position: relative;
+}
+.weight-bar:hover {
+  background: linear-gradient(180deg, var(--warm), var(--mist));
+}
+.weight-bar .bar-label {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--stone);
+  white-space: nowrap;
+}
+.weight-bar .bar-val {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--text);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.weight-encourage {
+  text-align: center;
+  padding: 14px;
+  background: var(--snow);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--pine);
+  line-height: 1.7;
+  font-style: italic;
+}
+
+/* ===== 灵感语录 ===== */
+.quote-container {
+  text-align: center;
+  padding: 10px 0;
+}
+.quote-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text);
+  font-weight: 400;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.quote-source {
+  font-size: 12px;
+  color: var(--stone);
+  margin-top: 12px;
+}
+.quote-nav {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+.quote-nav button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--mist);
+  transition: 0.2s;
+  padding: 4px 8px;
+}
+.quote-nav button:hover { color: var(--pine); }
+
+/* 雪flake动画 */
+.snowflakes {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -10px;
+  color: rgba(255,255,255,0.4);
+  font-size: 14px;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  from { transform: translateY(-10px) rotate(0deg); }
+  to { transform: translateY(100vh) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- 飘雪 -->
+<div class="snowflakes" id="snowflakes"></div>
+
+<!-- 山脉背景 -->
+<div class="mountains-bg">
+  <div class="mountain-range">
+    <div class="mountain m1"></div>
+    <div class="mountain m2"></div>
+    <div class="mountain m3"></div>
+    <div class="mountain m4"></div>
+    <div class="mountain m5"></div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <span class="header-icon">🏔️</span>
+    <h1>雪迹</h1>
+    <div class="sub">山与身体的故事</div>
+    <div class="greeting" id="dailyGreeting">「山不会记得你的速度，但会记得你来过。」</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('snow')">🏔️ 雪迹</button>
+    <button class="tab-btn" onclick="switchTab('weight')">🌱 减重</button>
+    <button class="tab-btn" onclick="switchTab('inspire')">✨ 灵感</button>
+  </div>
+
+  <!-- Tab: 滑雪足迹 -->
+  <div class="tab-content active" id="tab-snow">
+    <div class="card">
+      <div class="card-title">🏔️ 我去过的雪山</div>
+      <button class="add-trip-btn" onclick="showAddTrip()">＋ 记录一次滑雪</button>
+      <div id="tripList"></div>
+      <div id="emptyTrips" class="empty-state">
+        <span class="icon">❄️</span>
+        还没有记录<br>
+        点击上方，记下你与雪山的每次相遇
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: 减重 -->
+  <div class="tab-content" id="tab-weight">
+    <div class="card">
+      <div class="card-title">🌱 身体的变化</div>
+      <div class="weight-stats" id="weightStats">
+        <div class="weight-stat"><div class="num" id="currentWeight">--</div><div class="label">当前</div></div>
+        <div class="weight-stat"><div class="num" id="startWeight">--</div><div class="label">开始</div></div>
+        <div class="weight-stat"><div class="num" id="totalLoss">--</div><div class="label">已减</div></div>
+      </div>
+      <div class="weight-form">
+        <input type="number" id="weightInput" step="0.1" placeholder="输入今日体重 (kg)" min="30" max="200">
+        <button onclick="addWeight()">记录</button>
+      </div>
+      <div id="weightChartContainer">
+        <div class="weight-chart" id="weightChart"></div>
+      </div>
+      <div class="weight-encourage" id="weightMessage">
+        「每一克变化，都是身体写给雪山的信。」
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: 灵感 -->
+  <div class="tab-content" id="tab-inspire">
+    <div class="card">
+      <div class="card-title">✨ 山与雪的话</div>
+      <div class="quote-container">
+        <div class="quote-text" id="quoteText">加载中…</div>
+        <div class="quote-source" id="quoteSource"></div>
+      </div>
+      <div class="quote-nav">
+        <button onclick="prevQuote()">◀</button>
+        <button onclick="nextQuote()">▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加滑雪弹窗 -->
+<div class="modal-overlay" id="tripModal">
+  <div class="modal">
+    <h3>❄️ 记录一次滑雪</h3>
+    <input type="text" id="tripMountain" placeholder="雪山名称（如：长白山、二世谷）">
+    <input type="date" id="tripDate">
+    <textarea id="tripNotes" placeholder="写点什么吧……雪况如何？心情怎样？"></textarea>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="hideAddTrip()">取消</button>
+      <button class="modal-btn-primary" onclick="saveTrip()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 数据 =====
+const quotes = [
+  { text: '山不会记得你的速度，但会记得你来过。', source: '— 致每一次上山' },
+  { text: '滑雪不是为了比谁更快，而是为了那种在雪中自由的、像鸟一样的感觉。', source: '— 某位雪友' },
+  { text: '身体是登山最诚实的工具。你善待它，它就会带你去更高的地方。', source: '— 山与你' },
+  { text: '减肥不是惩罚，是你和身体重新商量怎么一起往前走。', source: '— 温柔的提醒' },
+  { text: '最好的雪道，是滑完之后还能笑着走下来的那一条。', source: '— 雪场老人言' },
+  { text: '每一次站在山顶往下看，不是征服，是相遇。', source: '— 山的故事' },
+  { text: '体重只是一个数字。真正重要的是——你穿滑雪服的时候，转身更灵活了。', source: '— 实用主义者的浪漫' },
+  { text: '一个人去滑雪，是和自己独处的最好方式。雪很安静，你也是。', source: '— 单人滑行时刻' },
+  { text: '山在那里，不是因为你要征服它。它在那里，是为了让你看到更远的自己。', source: '— 给登顶的人' },
+  { text: '慢慢来，比较快。减重和滑雪是一样的道理。', source: '— 雪地哲学' },
+  { text: '世界是一本书，不滑雪的人只读了其中一页。', source: '— 圣·奥古斯都（滑雪版）' },
+  { text: '最难的不是下山，是决定上山的那一刻。', source: '— 给每一个开始减重的人' },
+];
+
+const greetings = [
+  '「山不会记得你的速度，但会记得你来过。」',
+  '「每一次站在山顶，不是征服，是相遇。」',
+  '「最好的雪道，是滑完之后还能笑的那一条。」',
+  '「身体是登山最诚实的工具。」',
+  '「慢慢来，比较快。减重和滑雪一样的道理。」',
+  '「雪很安静，你也是。」',
+];
+
+// ===== 状态 =====
+let currentQuote = 0;
+let trips = [];
+let weightData = [];
+
+// ===== 初始化 =====
+function init() {
+  loadData();
+  renderTrips();
+  renderWeightChart();
+  updateWeightStats();
+  setGreeting();
+  renderQuote();
+  createSnowflakes();
+}
+
+function setGreeting() {
+  const g = greetings[Math.floor(Math.random() * greetings.length)];
+  document.getElementById('dailyGreeting').textContent = g;
+}
+
+// ===== 数据存储 =====
+function loadData() {
+  trips = JSON.parse(localStorage.getItem('snow_trips') || '[]');
+  weightData = JSON.parse(localStorage.getItem('snow_weight') || '[]');
+}
+
+function saveData() {
+  localStorage.setItem('snow_trips', JSON.stringify(trips));
+  localStorage.setItem('snow_weight', JSON.stringify(weightData));
+}
+
+// ===== 滑雪足迹 =====
+function renderTrips() {
+  const list = document.getElementById('tripList');
+  const empty = document.getElementById('emptyTrips');
+  
+  list.innerHTML = '';
+  if (trips.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  
+  // 按日期倒序
+  trips.sort((a, b) => new Date(b.date) - new Date(a.date));
+  
+  trips.forEach((trip, i) => {
+    const div = document.createElement('div');
+    div.className = 'trip-card';
+    const dateStr = trip.date ? new Date(trip.date).toLocaleDateString('zh-CN') : '';
+    div.innerHTML = `
+      <div class="trip-header">
+        <div>
+          <div class="trip-mountain">🏔️ ${trip.mountain}</div>
+          <div class="trip-date">${dateStr}</div>
+        </div>
+        <span class="trip-delete" onclick="deleteTrip(${i})">✕</span>
+      </div>
+      ${trip.notes ? `<div class="trip-notes">${trip.notes}</div>` : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function showAddTrip() {
+  document.getElementById('tripModal').classList.add('show');
+  document.getElementById('tripDate').value = new Date().toISOString().split('T')[0];
+}
+
+function hideAddTrip() {
+  document.getElementById('tripModal').classList.remove('show');
+}
+
+function saveTrip() {
+  const mountain = document.getElementById('tripMountain').value.trim();
+  const date = document.getElementById('tripDate').value;
+  const notes = document.getElementById('tripNotes').value.trim();
+  
+  if (!mountain) { alert('写个名字吧，是哪座山？'); return; }
+  
+  trips.push({ mountain, date, notes, createdAt: new Date().toISOString() });
+  saveData();
+  renderTrips();
+  hideAddTrip();
+  
+  document.getElementById('tripMountain').value = '';
+  document.getElementById('tripNotes').value = '';
+}
+
+function deleteTrip(i) {
+  // Find the original index since we sorted
+  const sorted = [...trips].sort((a, b) => new Date(b.date) - new Date(a.date));
+  const trip = sorted[i];
+  const idx = trips.indexOf(trip);
+  if (idx > -1) {
+    trips.splice(idx, 1);
+    saveData();
+    renderTrips();
+  }
+}
+
+// ===== 减重 =====
+function addWeight() {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (!val || val < 30 || val > 200) { alert('请输入合理的体重（30-200kg）'); return; }
+  
+  const today = new Date().toISOString().split('T')[0];
+  // Check if already logged today
+  weightData = weightData.filter(w => w.date !== today);
+  weightData.push({ date: today, weight: val });
+  weightData.sort((a, b) => new Date(a.date) - new Date(b.date));
+  
+  saveData();
+  renderWeightChart();
+  updateWeightStats();
+  document.getElementById('weightInput').value = '';
+}
+
+function renderWeightChart() {
+  const chart = document.getElementById('weightChart');
+  chart.innerHTML = '';
+  
+  if (weightData.length === 0) {
+    chart.innerHTML = '<div style="width:100%;text-align:center;color:var(--stone);padding:40px 0;font-size:13px;">记录第一次体重，看看变化吧 🌱</div>';
+    return;
+  }
+  
+  // Show last 14 entries max
+  const data = weightData.slice(-14);
+  const minW = Math.min(...data.map(d => d.weight)) - 2;
+  const maxW = Math.max(...data.map(d => d.weight)) + 1;
+  const range = maxW - minW || 1;
+  
+  data.forEach(d => {
+    const h = ((d.weight - minW) / range) * 100;
+    const bar = document.createElement('div');
+    bar.className = 'weight-bar';
+    bar.style.height = Math.max(h, 4) + '%';
+    bar.innerHTML = `
+      <div class="bar-val">${d.weight.toFixed(1)}</div>
+      <div class="bar-label">${d.date.slice(5)}</div>
+    `;
+    chart.appendChild(bar);
+  });
+  
+  // Update encourage message
+  updateEncourage();
+}
+
+function updateWeightStats() {
+  const current = document.getElementById('currentWeight');
+  const start = document.getElementById('startWeight');
+  const loss = document.getElementById('totalLoss');
+  
+  if (weightData.length === 0) {
+    current.textContent = '--';
+    start.textContent = '--';
+    loss.textContent = '--';
+    return;
+  }
+  
+  const sorted = [...weightData].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const first = sorted[0].weight;
+  const last = sorted[sorted.length - 1].weight;
+  const diff = first - last;
+  
+  current.textContent = last.toFixed(1) + ' kg';
+  start.textContent = first.toFixed(1) + ' kg';
+  
+  if (diff > 0) {
+    loss.innerHTML = `⬇️ ${diff.toFixed(1)} <span style="font-size:11px;">kg</span>`;
+    loss.parentElement.style.borderLeft = '3px solid #5b8a72';
+  } else if (diff < 0) {
+    loss.innerHTML = `⬆️ ${Math.abs(diff).toFixed(1)} <span style="font-size:11px;">kg</span>`;
+    loss.parentElement.style.borderLeft = '3px solid var(--warm)';
+  } else {
+    loss.textContent = '0 kg';
+  }
+}
+
+function updateEncourage() {
+  const msg = document.getElementById('weightMessage');
+  if (weightData.length < 2) {
+    msg.textContent = '「每一克变化，都是身体写给雪山的信。」';
+    return;
+  }
+  
+  const sorted = [...weightData].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const first = sorted[0].weight;
+  const last = sorted[sorted.length - 1].weight;
+  const diff = first - last;
+  
+  const messages = [
+    '「坚持本身就是一种优雅。」',
+    '「山不会问你怎么上来的，它只会为你让路。」',
+    '「你正在变成那个更轻盈、更自由的自己。」',
+    '「滑雪的时候，每一公斤的减少，都是向山顶更近一步。」',
+    '「身体不会辜负认真对待它的人。」',
+  ];
+  
+  if (diff > 2) msg.textContent = '「了不起。山会为你感到骄傲。」 🌟';
+  else if (diff > 0.5) msg.textContent = '「挺好的节奏。像滑雪一样，稳住就能到终点。」';
+  else if (diff > 0) msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+  else if (diff === 0) msg.textContent = '「平台期也是进步的一部分。继续就好。」';
+  else msg.textContent = '「起伏很正常。雪道上也有平路和上坡。」';
+}
+
+// ===== 灵感 =====
+function renderQuote() {
+  const q = quotes[currentQuote];
+  document.getElementById('quoteText').textContent = q.text;
+  document.getElementById('quoteSource').textContent = q.source;
+}
+
+function nextQuote() {
+  currentQuote = (currentQuote + 1) % quotes.length;
+  renderQuote();
+}
+
+function prevQuote() {
+  currentQuote = (currentQuote - 1 + quotes.length) % quotes.length;
+  renderQuote();
+}
+
+// ===== 雪flake =====
+function createSnowflakes() {
+  const container = document.getElementById('snowflakes');
+  const flakes = ['❄', '❅', '❆', '✦', '·'];
+  for (let i = 0; i < 30; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    flake.style.left = Math.random() * 100 + '%';
+    flake.style.fontSize = (8 + Math.random() * 12) + 'px';
+    flake.style.animationDuration = (10 + Math.random() * 20) + 's';
+    flake.style.animationDelay = (Math.random() * 20) + 's';
+    container.appendChild(flake);
+  }
+}
+
+// ===== Tab切换 =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
