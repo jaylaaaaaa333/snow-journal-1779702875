@@ -492,7 +492,9 @@ body {
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('snow')">🏔️ 雪迹</button>
     <button class="tab-btn" onclick="switchTab('weight')">🌱 减重</button>
+    <button class="tab-btn" onclick="switchTab('timeline')">📊 历程</button>
     <button class="tab-btn" onclick="switchTab('inspire')">✨ 灵感</button>
+    <button class="tab-btn" onclick="switchTab('settings')">⚙️</button>
   </div>
 
   <!-- Tab: 滑雪足迹 -->
@@ -531,6 +533,18 @@ body {
     </div>
   </div>
 
+  <!-- Tab: 历程 -->
+  <div class="tab-content" id="tab-timeline">
+    <div class="card">
+      <div class="card-title">📊 全部历程</div>
+      <div id="timelineList"></div>
+      <div id="emptyTimeline" class="empty-state">
+        <span class="icon">🗺️</span>
+        还没有记录<br>去「雪迹」或「减重」页面开始吧
+      </div>
+    </div>
+  </div>
+
   <!-- Tab: 灵感 -->
   <div class="tab-content" id="tab-inspire">
     <div class="card">
@@ -542,6 +556,27 @@ body {
       <div class="quote-nav">
         <button onclick="prevQuote()">◀</button>
         <button onclick="nextQuote()">▶</button>
+      </div>
+    </div>
+  <!-- Tab: 设置 -->
+  <div class="tab-content" id="tab-settings">
+    <div class="card">
+      <div class="card-title">⚙️ 数据管理</div>
+      <p style="font-size:13px;color:var(--stone);margin-bottom:16px;line-height:1.7;">
+        你可以导出所有数据作为备份，换手机或清缓存后可以再导入回来。
+      </p>
+      <button class="add-trip-btn" onclick="exportData()">📥 导出数据（下载备份）</button>
+      <div style="margin-top:8px;">
+        <label class="add-trip-btn" style="display:block;text-align:center;cursor:pointer;">📤 导入数据（恢复备份）
+          <input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(event)">
+        </label>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--ice);">
+        <p style="font-size:13px;color:var(--stone);margin-bottom:8px;">数据概况</p>
+        <div style="font-size:13px;color:var(--text);">
+          滑雪记录: <span id="statTrips">0</span> 次<br>
+          体重记录: <span id="statWeights">0</span> 次
+        </div>
       </div>
     </div>
   </div>
@@ -598,6 +633,8 @@ function init() {
   renderTrips();
   renderWeightChart();
   updateWeightStats();
+  renderTimeline();
+  updateDataStats();
   setGreeting();
   renderQuote();
   createSnowflakes();
@@ -793,6 +830,115 @@ function updateEncourage() {
   else if (diff > 0) msg.textContent = messages[Math.floor(Math.random() * messages.length)];
   else if (diff === 0) msg.textContent = '「平台期也是进步的一部分。继续就好。」';
   else msg.textContent = '「起伏很正常。雪道上也有平路和上坡。」';
+}
+
+// ===== 历程时间线 =====
+function renderTimeline() {
+  const list = document.getElementById('timelineList');
+  const empty = document.getElementById('emptyTimeline');
+  list.innerHTML = '';
+  
+  const items = [];
+  trips.forEach(t => {
+    items.push({ type: 'trip', date: t.date, mountain: t.mountain, notes: t.notes, createdAt: t.createdAt });
+  });
+  weightData.forEach(w => {
+    items.push({ type: 'weight', date: w.date, weight: w.weight });
+  });
+  
+  items.sort((a, b) => new Date(b.date) - new Date(a.date));
+  
+  if (items.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'trip-card';
+    const dateStr = new Date(item.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' });
+    
+    if (item.type === 'trip') {
+      div.style.borderLeftColor = 'var(--mist)';
+      div.innerHTML = `
+        <div class="trip-header">
+          <div>
+            <div style="font-size:13px;">🏔️ 滑雪 · ${item.mountain}</div>
+            <div class="trip-date">${dateStr}</div>
+          </div>
+        </div>
+        ${item.notes ? `<div class="trip-notes">${item.notes}</div>` : ''}
+      `;
+    } else {
+      div.style.borderLeftColor = 'var(--warm)';
+      div.innerHTML = `
+        <div class="trip-header">
+          <div>
+            <div style="font-size:13px;">🌱 体重 · ${item.weight.toFixed(1)} kg</div>
+            <div class="trip-date">${dateStr}</div>
+          </div>
+        </div>
+      `;
+    }
+    list.appendChild(div);
+  });
+}
+
+// ===== 数据概况 =====
+function updateDataStats() {
+  document.getElementById('statTrips').textContent = trips.length;
+  document.getElementById('statWeights').textContent = weightData.length;
+}
+
+// ===== 导出/导入 =====
+function exportData() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    trips: trips,
+    weightData: weightData
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const dateStr = new Date().toISOString().split('T')[0];
+  a.download = '雪迹备份_' + dateStr + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.trips || !data.weightData) {
+        alert('文件格式不对，请选择正确的备份文件');
+        return;
+      }
+      if (confirm('确定要导入吗？当前的数据会被替换。')) {
+        trips = data.trips || [];
+        weightData = data.weightData || [];
+        saveData();
+        renderTrips();
+        renderWeightChart();
+        updateWeightStats();
+        renderTimeline();
+        updateDataStats();
+        alert('✅ 导入成功！共 ' + trips.length + ' 条滑雪记录，' + weightData.length + ' 条体重记录');
+      }
+    } catch(e) {
+      alert('文件读取失败，请确认是有效的备份文件');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
 }
 
 // ===== 灵感 =====
